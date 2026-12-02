@@ -1,0 +1,792 @@
+/*
+ * Visual identity: an engineer's notebook. Warm paper, ink-black type, a graph-paper
+ * grid, IBM Plex for UI/labels, and a single highlighter-yellow accent that marks
+ * the active line. Errors are vermilion with a hatched margin.
+ */
+:root {
+  --paper: #f3f0e8;
+  --surface: #fbfaf6;
+  --surface-active: #fffdf3;
+  --ink: #1b1a17;
+  --ink-soft: #3d3b36;
+  --muted: #7a756b;
+  --faint: #b3ad9f;
+  --rule: #e0dacd;
+  --rule-strong: #c9c1b0;
+  --grid-minor: rgba(27, 26, 23, 0.045);
+  --grid-major: rgba(27, 26, 23, 0.085);
+  --highlight: #ffd43b;
+  --highlight-ink: #1b1a17;
+  --highlight-soft: #fff0b3;
+  --mark-bg: #1b1a17;
+  --mark-fg: #ffd43b;
+  --error: #d6411f;
+  --error-soft: rgba(214, 65, 31, 0.1);
+  --token-number: #2a6f5f;
+  --token-command: #8a3ffc;
+  --token-symbol: var(--ink-soft);
+  --radius: 3px;
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  --serif-math: KaTeX_Math, 'Times New Roman', serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #141519;
+    --surface: #1a1b20;
+    --surface-active: #202127;
+    --ink: #ece7dc;
+    --ink-soft: #c9c3b6;
+    --muted: #8f8a7f;
+    --faint: #5c5951;
+    --rule: #2a2b31;
+    --rule-strong: #3b3c43;
+    --grid-minor: rgba(236, 231, 220, 0.035);
+    --grid-major: rgba(236, 231, 220, 0.07);
+    --highlight: #ffd43b;
+    --highlight-ink: #1b1a17;
+    --highlight-soft: rgba(255, 212, 59, 0.22);
+    --mark-bg: #ffd43b;
+    --mark-fg: #1b1a17;
+    --error: #ff6a45;
+    --error-soft: rgba(255, 106, 69, 0.12);
+    --token-number: #5fd0b3;
+    --token-command: #be95ff;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* ─────────────── header ─────────────── */
+
+.topbar {
+  flex: none;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  background: var(--paper);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius);
+  background: var(--mark-bg);
+  color: var(--mark-fg);
+  font-family: var(--serif-math);
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.brand-name {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+  text-transform: lowercase;
+}
+
+.brand-sub {
+  padding-left: 12px;
+  border-left: 1px solid var(--rule-strong);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.segmented {
+  display: flex;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.segmented button,
+.toggle {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 5px 11px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--ink);
+}
+
+.segmented button:not(.on):hover,
+.toggle:not(.on):hover {
+  background: var(--highlight-soft);
+}
+
+.segmented button.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+/* a small "LED" that lights up when the inspector is on */
+.toggle::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+}
+
+.toggle.on::before {
+  background: var(--highlight);
+}
+
+/* ─────────────── layout ─────────────── */
+
+.workspace {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.expressions {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  background: var(--surface);
+}
+
+.with-inspector .expressions {
+  flex: 0 0 min(480px, 46%);
+  border-right: 1.5px solid var(--ink);
+}
+
+.list-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 42px;
+  padding: 0 10px 0 8px;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.icon-button:hover {
+  background: var(--highlight);
+  color: var(--highlight-ink);
+}
+
+.text-button {
+  border: 0;
+  background: transparent;
+  padding: 5px 9px;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.text-button:hover {
+  color: var(--ink);
+  background: var(--highlight-soft);
+}
+
+.rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.rows-filler {
+  flex: 1;
+  min-height: 60px;
+  border: 0;
+  background: transparent;
+  cursor: text;
+}
+
+/* ─────────────── expression row ─────────────── */
+
+.row {
+  position: relative;
+  flex: none;
+  display: flex;
+  min-height: 60px;
+  border-bottom: 1px solid var(--rule);
+  transition: background-color 120ms;
+}
+
+.row.is-active {
+  background: var(--surface-active);
+}
+
+.row-gutter {
+  flex: none;
+  width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px dashed var(--rule-strong);
+}
+
+.row-index {
+  padding: 1px 5px;
+  border-radius: 2px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.row.is-active .row-index {
+  background: var(--highlight);
+  color: var(--highlight-ink);
+}
+
+/* a highlighter stroke down the margin of the active line */
+.row.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--highlight);
+}
+
+.row.has-error .row-gutter {
+  background: repeating-linear-gradient(-45deg, transparent 0 5px, var(--error-soft) 5px 10px);
+}
+
+.row.has-error .row-index {
+  color: var(--error);
+}
+
+.row.has-error.is-active .row-index {
+  background: var(--error);
+  color: #fff;
+}
+
+.row.has-error.is-active::before {
+  background: var(--error);
+}
+
+/* input on the left, result on the right, both vertically centred;
+   the result wraps under the input when the row is too narrow */
+.row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 8px 40px 8px 8px;
+}
+
+/* basis = the expression's own width, so a long expression pushes the result onto the next line */
+.row-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.row-delete {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1;
+  opacity: 0;
+}
+
+.row:hover .row-delete,
+.row.is-active .row-delete,
+.row-delete:focus-visible {
+  opacity: 1;
+}
+
+.row-delete:hover {
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+/* MathLive field: no keyboard toggle, no menu, no border */
+math-field.math-input {
+  display: block;
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 21px;
+  padding: 4px 6px;
+  --primary: var(--ink);
+  --caret-color: var(--ink);
+  --selection-background-color: var(--highlight-soft);
+  --selection-color: var(--ink);
+  --contains-highlight-background-color: transparent;
+}
+
+math-field.math-input::part(virtual-keyboard-toggle),
+math-field.math-input::part(menu-toggle) {
+  display: none;
+}
+
+math-field.math-input:focus-within {
+  outline: none;
+}
+
+.latex-input {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 14.5px;
+  padding: 8px 6px;
+  color: var(--ink);
+}
+
+.latex-input::placeholder {
+  color: var(--faint);
+}
+
+.row-output {
+  flex: none;
+  max-width: 100%;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.result-switch {
+  display: flex;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  overflow: hidden;
+  opacity: 0.6;
+  transition: opacity 120ms;
+}
+
+.row:hover .result-switch,
+.row.is-active .result-switch,
+.result-switch:focus-within {
+  opacity: 1;
+}
+
+.result-switch button {
+  border: 0;
+  background: transparent;
+  padding: 2px 7px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.result-switch button + button {
+  border-left: 1px solid var(--rule-strong);
+}
+
+.result-switch button:not(.on):not(:disabled):hover {
+  background: var(--highlight-soft);
+  color: var(--ink);
+}
+
+.result-switch button.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.result-switch button:disabled {
+  color: var(--faint);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* the "=" sits in its own little cell, like a ledger column */
+.result-value {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: 17px;
+}
+
+/* a dashed frame reads as "decimal form" */
+.result-value.is-decimal {
+  border-style: dashed;
+}
+
+.result-value > :last-child {
+  display: flex;
+  align-items: center;
+  padding: 3px 11px;
+}
+
+.result-sign {
+  display: grid;
+  place-items: center;
+  padding: 0 8px;
+  border-right: 1px solid var(--rule-strong);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.result-value.is-decimal .result-sign {
+  border-right-style: dashed;
+}
+
+.row-error {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 6px;
+  color: var(--error);
+  font-size: 13px;
+}
+
+.row-error-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--error);
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* ─────────────── inspector ─────────────── */
+
+/* graph paper: 24px minor squares, 120px major squares */
+.inspector {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 24px 28px 48px;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  background-position: -1px -1px;
+  counter-reset: stage;
+}
+
+.inspector-empty {
+  max-width: 300px;
+  margin: 64px auto 0;
+  padding: 14px 18px;
+  border: 1px dashed var(--rule-strong);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.inspector-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.inspector-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.inspector-head .muted {
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: var(--highlight);
+  color: var(--highlight-ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* each section is a numbered stage of the pipeline, joined by a line */
+.inspector-section {
+  position: relative;
+  margin: 0 0 16px 40px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  counter-increment: stage;
+}
+
+.inspector-section::before {
+  content: counter(stage, decimal-leading-zero);
+  position: absolute;
+  left: -41px;
+  top: 9px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.inspector-section:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: -28px;
+  top: 36px;
+  bottom: -26px;
+  border-left: 1px dashed var(--ink-soft);
+}
+
+.inspector-section h3 {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.code {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--rule-strong);
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.code-small {
+  margin-top: 8px;
+  font-size: 11.5px;
+}
+
+details summary {
+  margin-top: 10px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+}
+
+.big-math {
+  font-size: 23px;
+  overflow-x: auto;
+  padding: 2px 0;
+}
+
+.tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.token {
+  padding: 2px 7px;
+  border: 1px solid var(--rule-strong);
+  border-bottom-width: 2px;
+  border-radius: 2px;
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.token-number {
+  color: var(--token-number);
+  border-bottom-color: var(--token-number);
+}
+
+.token-command {
+  color: var(--token-command);
+  border-bottom-color: var(--token-command);
+}
+
+.token-symbol {
+  color: var(--token-symbol);
+}
+
+.error-text {
+  margin: 0;
+  color: var(--error);
+}
+
+.error-mark {
+  background: var(--error-soft);
+  color: var(--error);
+  text-decoration: underline wavy var(--error);
+  text-underline-offset: 3px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ─────────────── small screens ─────────────── */
+
+@media (max-width: 720px) {
+  .topbar {
+    padding: 0 12px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .workspace {
+    flex-direction: column;
+  }
+
+  .with-inspector .expressions {
+    flex: 1 1 55%;
+    border-right: 0;
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  .inspector {
+    flex: 1 1 45%;
+    padding: 16px 16px 32px;
+  }
+}
