@@ -7,6 +7,13 @@
     <meta name="theme-color" content="#f3f0e8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#141519" media="(prefers-color-scheme: dark)" />
     <title>Eigos</title>
+    <script>
+      // Apply a saved Light/Dark choice before the first paint (App.tsx keeps it in sync after that).
+      try {
+        const theme = JSON.parse(localStorage.getItem('eigos.theme.v1'));
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

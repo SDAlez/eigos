@@ -46,8 +46,11 @@ LaTeX ─tokenize─▶ tokens ─parse─▶ MathJSON-style tree ─evaluate─
 - Visual identity ("engineer's notebook", not a Desmos clone): warm paper + ink, graph-paper
   grid behind the Inspector, IBM Plex Sans/Mono (self-hosted via `@fontsource`), one
   highlighter-yellow accent marking the active row, vermilion hatched margin for errors,
-  zero-padded mono row indices, Inspector drawn as a numbered pipeline. Light + dark via
-  `prefers-color-scheme`; all colours are tokens on `:root` in `src/styles.css`.
+  zero-padded mono row indices, Inspector drawn as a numbered pipeline. All colours are
+  `light-dark(light, dark)` tokens on `:root` in `src/styles.css`. Theme button in the header
+  (`ThemeToggle.tsx`) cycles Auto → Light → Dark: Auto follows the system; Light/Dark set
+  `data-theme` on `<html>` (forces `color-scheme`), saved as `eigos.theme.v1` and applied by an
+  inline script in `index.html` before first paint.
 - Vite + React 19 + TypeScript, MathLive `<math-field>` for input (virtual keyboard
   and menu disabled; fonts via `mathlive/fonts.css`, static rendering via
   `convertLatexToMarkup` + `mathlive/static.css`).

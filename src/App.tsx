@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ExpressionRow, type InputMode, type ResultDisplay } from './components/ExpressionRow';
 import { Inspector } from './components/Inspector';
+import { ThemeToggle, type Theme } from './components/ThemeToggle';
 import type { InputHandle } from './components/inputs';
 import { load, newId, save } from './lib/storage';
 import { calculate } from './math';
@@ -29,6 +30,8 @@ const ROWS_KEY = 'eigos.rows.v2';
 const ROWS_KEY_V1 = 'eigos.rows.v1';
 const MODE_KEY = 'eigos.mode.v1';
 const INSPECTOR_KEY = 'eigos.inspector.v1';
+/** also read by the inline script in index.html, so the theme is right before React loads */
+const THEME_KEY = 'eigos.theme.v1';
 
 const newRow = (latex = '', display: ResultDisplay = 'exact'): Row => ({ id: newId(), latex, display });
 const makeRows = (saved: SavedRow[]): Row[] => saved.map((r) => newRow(r.latex, r.display));
@@ -46,6 +49,7 @@ export function App() {
   const [rows, setRows] = useState<Row[]>(loadRows);
   const [mode, setMode] = useState<InputMode>(() => load<InputMode>(MODE_KEY, 'math'));
   const [showInspector, setShowInspector] = useState(() => load(INSPECTOR_KEY, true));
+  const [theme, setTheme] = useState<Theme>(() => load<Theme>(THEME_KEY, 'auto'));
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const inputs = useRef(new Map<string, InputHandle>());
@@ -54,6 +58,14 @@ export function App() {
   useEffect(() => save(ROWS_KEY, rows.map(({ latex, display }): SavedRow => ({ latex, display }))), [rows]);
   useEffect(() => save(MODE_KEY, mode), [mode]);
   useEffect(() => save(INSPECTOR_KEY, showInspector), [showInspector]);
+  useEffect(() => save(THEME_KEY, theme), [theme]);
+
+  // "auto" removes the attribute, so the CSS falls back to the system setting
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'auto') delete root.dataset.theme;
+    else root.dataset.theme = theme;
+  }, [theme]);
 
   // focus a row after it has been rendered (new rows, deleting, arrow keys)
   useEffect(() => {
@@ -164,6 +176,7 @@ export function App() {
           >
             Inspector
           </button>
+          <ThemeToggle theme={theme} onChange={setTheme} />
         </div>
       </header>
 

@@ -2,60 +2,46 @@
  * Visual identity: an engineer's notebook. Warm paper, ink-black type, a graph-paper
  * grid, IBM Plex for UI/labels, and a single highlighter-yellow accent that marks
  * the active line. Errors are vermilion with a hatched margin.
+ *
+ * Every colour is light-dark(<light>, <dark>). Which side applies follows
+ * `color-scheme`: the system setting by default, or forced by the theme button,
+ * which sets data-theme="light" | "dark" on <html> (see App.tsx).
  */
 :root {
-  --paper: #f3f0e8;
-  --surface: #fbfaf6;
-  --surface-active: #fffdf3;
-  --ink: #1b1a17;
-  --ink-soft: #3d3b36;
-  --muted: #7a756b;
-  --faint: #b3ad9f;
-  --rule: #e0dacd;
-  --rule-strong: #c9c1b0;
-  --grid-minor: rgba(27, 26, 23, 0.045);
-  --grid-major: rgba(27, 26, 23, 0.085);
+  --paper: light-dark(#f3f0e8, #141519);
+  --surface: light-dark(#fbfaf6, #1a1b20);
+  --surface-active: light-dark(#fffdf3, #202127);
+  --ink: light-dark(#1b1a17, #ece7dc);
+  --ink-soft: light-dark(#3d3b36, #c9c3b6);
+  --muted: light-dark(#7a756b, #8f8a7f);
+  --faint: light-dark(#b3ad9f, #5c5951);
+  --rule: light-dark(#e0dacd, #2a2b31);
+  --rule-strong: light-dark(#c9c1b0, #3b3c43);
+  --grid-minor: light-dark(rgba(27, 26, 23, 0.045), rgba(236, 231, 220, 0.035));
+  --grid-major: light-dark(rgba(27, 26, 23, 0.085), rgba(236, 231, 220, 0.07));
   --highlight: #ffd43b;
   --highlight-ink: #1b1a17;
-  --highlight-soft: #fff0b3;
-  --mark-bg: #1b1a17;
-  --mark-fg: #ffd43b;
-  --error: #d6411f;
-  --error-soft: rgba(214, 65, 31, 0.1);
-  --token-number: #2a6f5f;
-  --token-command: #8a3ffc;
+  --highlight-soft: light-dark(#fff0b3, rgba(255, 212, 59, 0.22));
+  --mark-bg: light-dark(#1b1a17, #ffd43b);
+  --mark-fg: light-dark(#ffd43b, #1b1a17);
+  --error: light-dark(#d6411f, #ff6a45);
+  --error-soft: light-dark(rgba(214, 65, 31, 0.1), rgba(255, 106, 69, 0.12));
+  --token-number: light-dark(#2a6f5f, #5fd0b3);
+  --token-command: light-dark(#8a3ffc, #be95ff);
   --token-symbol: var(--ink-soft);
   --radius: 3px;
   --sans: 'IBM Plex Sans', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
   --serif-math: KaTeX_Math, 'Times New Roman', serif;
+  color-scheme: light dark;
+}
+
+:root[data-theme='light'] {
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #141519;
-    --surface: #1a1b20;
-    --surface-active: #202127;
-    --ink: #ece7dc;
-    --ink-soft: #c9c3b6;
-    --muted: #8f8a7f;
-    --faint: #5c5951;
-    --rule: #2a2b31;
-    --rule-strong: #3b3c43;
-    --grid-minor: rgba(236, 231, 220, 0.035);
-    --grid-major: rgba(236, 231, 220, 0.07);
-    --highlight: #ffd43b;
-    --highlight-ink: #1b1a17;
-    --highlight-soft: rgba(255, 212, 59, 0.22);
-    --mark-bg: #ffd43b;
-    --mark-fg: #1b1a17;
-    --error: #ff6a45;
-    --error-soft: rgba(255, 106, 69, 0.12);
-    --token-number: #5fd0b3;
-    --token-command: #be95ff;
-    color-scheme: dark;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {
@@ -209,6 +195,30 @@ button {
 
 .toggle.on::before {
   background: var(--highlight);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.theme-toggle:hover {
+  background: var(--highlight-soft);
+}
+
+.theme-toggle svg {
+  flex: none;
 }
 
 /* ─────────────── layout ─────────────── */
@@ -772,6 +782,24 @@ details summary {
   }
 
   .brand-sub {
+    display: none;
+  }
+
+  /* make room in the header: tighter controls, icon-only theme button */
+  .topbar-actions {
+    gap: 6px;
+  }
+
+  .segmented button,
+  .toggle {
+    padding: 5px 8px;
+  }
+
+  .theme-toggle {
+    padding: 5px 7px;
+  }
+
+  .theme-label {
     display: none;
   }
 
