@@ -1,5 +1,5 @@
 import { makeNumber, type MathJsonExpr, type MathJsonNumber, isNumberNode } from '../mathjson';
-import { ParseError, tokenize, type Token } from './tokenizer';
+import { ParseError, tokenise, type Token } from './tokeniser';
 
 /**
  * LaTeX → MathJSON for real-number arithmetic.
@@ -15,7 +15,7 @@ import { ParseError, tokenize, type Token } from './tokenizer';
  * `-2^2` is `-(2^2)`, and implicit multiplication (`2\sqrt{3}`, `(1+2)(3)`) binds like `\cdot`.
  */
 export function parseLatex(latex: string): MathJsonExpr {
-  const parser = new Parser(tokenize(latex));
+  const parser = new Parser(tokenise(latex));
   if (parser.peek().kind === 'eof') throw new ParseError('Empty expression', 0, 0);
   const expr = parser.parseExpression();
   const tok = parser.peek();

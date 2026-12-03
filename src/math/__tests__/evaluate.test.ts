@@ -72,7 +72,7 @@ describe('radicals', () => {
     expect(exact('(\\sqrt{2}+\\sqrt{3})^2')).toBe('5+2\\sqrt{6}');
   });
 
-  it('rationalizes square-root denominators', () => {
+  it('rationalises square-root denominators', () => {
     expect(exact('\\frac{2}{1+\\sqrt{3}}')).toBe('\\sqrt{3}-1');
     expect(exact('\\frac{1}{\\sqrt{2}+\\sqrt{3}}')).toBe('\\sqrt{3}-\\sqrt{2}');
     expect(exact('\\frac{1}{1+\\sqrt{2}+\\sqrt{3}}')).toBe('\\frac{1}{2}+\\frac{\\sqrt{2}}{4}-\\frac{\\sqrt{6}}{4}');

@@ -163,7 +163,7 @@ export function App() {
         <div className="topbar-actions">
           <div className="segmented" role="radiogroup" aria-label="Input mode">
             <button role="radio" aria-checked={mode === 'math'} className={mode === 'math' ? 'on' : ''} onClick={() => setMode('math')}>
-              Math
+              Maths
             </button>
             <button role="radio" aria-checked={mode === 'latex'} className={mode === 'latex' ? 'on' : ''} onClick={() => setMode('latex')}>
               LaTeX

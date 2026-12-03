@@ -35,11 +35,11 @@ export function numberNodeToString(e: MathJsonNumber): string {
 /** Builds a number node from a decimal string, keeping it exact. */
 export function makeNumber(text: string): MathJsonNumber {
   const n = Number(text);
-  const normalized = normalizeDecimal(text);
-  return String(n) === normalized ? n : { num: normalized };
+  const normalised = normaliseDecimal(text);
+  return String(n) === normalised ? n : { num: normalised };
 }
 
-function normalizeDecimal(text: string): string {
+function normaliseDecimal(text: string): string {
   let s = text;
   let sign = '';
   if (s.startsWith('-')) {

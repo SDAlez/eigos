@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseLatex } from '../latex/parser';
-import { ParseError } from '../latex/tokenizer';
+import { ParseError } from '../latex/tokeniser';
 
 const p = (s: string) => parseLatex(s);
 

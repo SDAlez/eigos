@@ -9,8 +9,8 @@ const TRIAL_LIMIT = 1_000_000n;
 
 const cache = new Map<bigint, Map<bigint, bigint>>();
 
-export function factorize(n: bigint): Map<bigint, bigint> {
-  if (n <= 0n) throw new RangeError('factorize expects a positive integer');
+export function factorise(n: bigint): Map<bigint, bigint> {
+  if (n <= 0n) throw new RangeError('factorise expects a positive integer');
   const hit = cache.get(n);
   if (hit) return hit;
 

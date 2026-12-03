@@ -17,10 +17,10 @@ The owner rejected Compute Engine because it does not keep exact values for comp
 numbers. So parsing and evaluation are written from scratch:
 
 ```
-LaTeX ─tokenize─▶ tokens ─parse─▶ MathJSON-style tree ─evaluate─▶ { exact, approx }
+LaTeX ─tokenise─▶ tokens ─parse─▶ MathJSON-style tree ─evaluate─▶ { exact, approx }
 ```
 
-- `src/math/latex/tokenizer.ts`, `parser.ts` — recursive descent. Supports `+ − · × ÷ /`,
+- `src/math/latex/tokeniser.ts`, `parser.ts` — recursive descent. Supports `+ − · × ÷ /`,
   `\frac` (also `\frac12`), `^` (right-assoc; `2^23` = 2²·3 as in LaTeX), `\sqrt`, `\sqrt[n]`,
   `( )`, `[ ]`, `{ }`, `\left( \right)`, implicit multiplication, unary minus
   (`-2^2 = -4`). Errors are `ParseError` with source positions. Rejects `2 3`.
@@ -32,7 +32,7 @@ LaTeX ─tokenize─▶ tokens ─parse─▶ MathJSON-style tree ─evaluate─
   - `exact.ts` value = sum of terms `coef · ∏ base^exp`; bases are primes with exp in
     (0,1) or "atoms" (an unsimplifiable positive, primitive sum, e.g. `(1+√2)^(1/2)`).
     Simplifies √8→2√2, 1/√2→√2/2, combines like radicals, expands integer powers of sums,
-    rationalizes square-root denominators via conjugates; anything else stays exact as an
+    rationalises square-root denominators via conjugates; anything else stays exact as an
     atom. Real semantics: ∛(−8)=−2, (−8)^(2/3)=4, √(−1) → domain error, 0^0=1.
     `ExactError` kinds: `domain` (shown as error), `limit`/`unsupported` (fall back to
     approx only, e.g. `2^{\sqrt2}`, `10^{100000}`). Not a CAS: no denesting.
@@ -62,7 +62,7 @@ LaTeX ─tokenize─▶ tokens ─parse─▶ MathJSON-style tree ─evaluate─
   the same, Exact disabled when there's no exact form). Rows persist as
   `eigos.rows.v2` = `[{latex, display}]`; v1 (`string[]`) is migrated on load.
 - Keys: Enter = new row, Backspace on empty = delete row, ↑/↓ = move between rows
-  (MathLive `move-out` event in Math mode).
+  (MathLive `move-out` event in Maths mode).
   While a `\command` is being typed (MathLive `mode === 'latex'`) it isn't in `mf.value` yet, so
   Enter/Backspace are left to MathLive whenever `getValue('ascii-math')` is non-empty.
 
@@ -95,3 +95,8 @@ Vitest + Playwright for tests, static hosting (Cloudflare Pages / Vercel).
 - Start simple, build our own solutions where libraries fall short on exactness.
 - No symbolic algebra unless it becomes necessary.
 - Desmos-like *behaviour* (rows, live results), but an original look — don't copy Desmos 1:1.
+- **British spelling** everywhere we choose the words: comments, UI text, docs, test names and our
+  own identifiers/file names (`-ise` not `-ize`: `tokenise`, `normaliseDecimal`, `factorise`;
+  `colour`, `centre`, `behaviour`; UI says "Maths"). Keep American spelling only where it is
+  someone else's API: CSS/HTML/DOM (`color`, `center`, `currentColor`, `autoCapitalize`) and
+  library names/values (MathLive's `'math'` mode, `math-field`). Persisted keys/values stay as they are.

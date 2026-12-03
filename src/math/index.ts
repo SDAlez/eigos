@@ -1,11 +1,11 @@
 import { evaluate, EvalError, formatApprox, type Evaluation } from './evaluate';
 import { parseLatex } from './latex/parser';
-import { ParseError, tokenize, type Token } from './latex/tokenizer';
+import { ParseError, tokenise, type Token } from './latex/tokeniser';
 import type { MathJsonExpr } from './mathjson';
 
 export { evaluate, evalExact, evalFloat, formatApprox, EvalError } from './evaluate';
 export { parseLatex } from './latex/parser';
-export { tokenize, ParseError } from './latex/tokenizer';
+export { tokenise, ParseError } from './latex/tokeniser';
 export { Exact, ExactError } from './exact/exact';
 export { Rational } from './exact/rational';
 export { exactToLatex } from './exact/format';
@@ -23,7 +23,7 @@ export function calculate(latex: string): CalcResult {
   let tokens: Token[] | undefined;
   let mathjson: MathJsonExpr | undefined;
   try {
-    tokens = tokenize(latex);
+    tokens = tokenise(latex);
     mathjson = parseLatex(latex);
     const evaluation = evaluate(mathjson);
     return {

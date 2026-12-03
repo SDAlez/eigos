@@ -23,7 +23,7 @@ export class ParseError extends Error {
 /** Commands that only add spacing and carry no meaning. */
 const SPACING_COMMANDS = new Set([',', ';', ':', '!', ' ', 'quad', 'qquad', 'displaystyle', 'textstyle']);
 
-export function tokenize(src: string): Token[] {
+export function tokenise(src: string): Token[] {
   const tokens: Token[] = [];
   let i = 0;
   while (i < src.length) {

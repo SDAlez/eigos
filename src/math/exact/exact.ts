@@ -1,5 +1,5 @@
 import { bitLength } from './bigint';
-import { factorize } from './primes';
+import { factorise } from './primes';
 import { Rational } from './rational';
 
 /**
@@ -205,13 +205,13 @@ export class Exact {
   inv(): Exact {
     if (this.isZero()) throw new ExactError('Division by zero', 'domain');
     if (this.terms.length === 1) return powTerm(this.terms[0], Rational.MINUS_ONE);
-    let rationalized: Exact | null = null;
+    let rationalised: Exact | null = null;
     try {
-      rationalized = rationalize(this);
+      rationalised = rationalise(this);
     } catch (e) {
       if (!(e instanceof ExactError && e.kind === 'limit')) throw e;
     }
-    return rationalized ?? powSum(this, Rational.MINUS_ONE);
+    return rationalised ?? powSum(this, Rational.MINUS_ONE);
   }
 
   /** this^exponent for an exact exponent. Only rational exponents have exact results. */
@@ -321,11 +321,11 @@ function powTerm(t: Term, q: Rational): Exact {
   }
 
   // split |c|^q into prime powers so that e.g. 12^(1/2) = 2·3^(1/2)
-  for (const [p, k] of factorize(c.n === 0n ? 1n : c.n)) {
+  for (const [p, k] of factorise(c.n === 0n ? 1n : c.n)) {
     factors.push({ base: primeBaseOf(p), exp: new Rational(k).mul(q) });
   }
   if (c.d !== 1n) {
-    for (const [p, k] of factorize(c.d)) {
+    for (const [p, k] of factorise(c.d)) {
       factors.push({ base: primeBaseOf(p), exp: new Rational(-k).mul(q) });
     }
   }
@@ -418,7 +418,7 @@ function lcmBig(a: bigint, b: bigint): bigint {
  *     D = A + B√p   →   D(A − B√p) = A² − B²p   (√p eliminated)
  * Returns null when D contains other kinds of radicals.
  */
-function rationalize(d: Exact): Exact | null {
+function rationalise(d: Exact): Exact | null {
   for (const t of d.terms) {
     for (const f of t.factors) {
       if (f.base.kind !== 'prime' || f.exp.n !== 1n || f.exp.d !== 2n) return null;
