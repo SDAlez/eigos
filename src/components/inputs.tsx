@@ -44,6 +44,10 @@ export const MathInput = forwardRef<InputHandle, InputProps>(function MathInput(
 
     const onInput = () => latest.current.onChange(mf.value);
     const onKeyDown = (e: KeyboardEvent) => {
+      // After "\" MathLive collects a command ("\frac{") that isn't in mf.value yet, so the
+      // row looks empty. While that command has text, leave Enter (commit) and Backspace
+      // (erase) to MathLive. ascii-math includes the pending command; value doesn't.
+      if (mf.mode === 'latex' && mf.getValue('ascii-math') !== '') return;
       if (e.key === 'Enter') {
         e.preventDefault();
         latest.current.onEnter();

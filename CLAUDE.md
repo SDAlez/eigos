@@ -63,6 +63,8 @@ LaTeX ─tokenize─▶ tokens ─parse─▶ MathJSON-style tree ─evaluate─
   `eigos.rows.v2` = `[{latex, display}]`; v1 (`string[]`) is migrated on load.
 - Keys: Enter = new row, Backspace on empty = delete row, ↑/↓ = move between rows
   (MathLive `move-out` event in Math mode).
+  While a `\command` is being typed (MathLive `mode === 'latex'`) it isn't in `mf.value` yet, so
+  Enter/Backspace are left to MathLive whenever `getValue('ascii-math')` is non-empty.
 
 ## Status
 Verified 2026-10-28 with real npm + headless Chrome: `npm install`, `npm test` (17 pass),
