@@ -66,4 +66,27 @@ describe('parseLatex', () => {
     const bad = ['', '1+', '(1+2', '1+2)', '\\frac{1}', '\\sqrt{}', '2 3', '\\foo', '1..2', '2^', '\\placeholder{}', '*3'];
     for (const s of bad) expect(() => p(s), s).toThrow(ParseError);
   });
+
+  // Regression: "2 3" was rejected, but a sign in front of the first number hid it,
+  // so "-2 3" was silently read as -2·3 = -6. The parser now looks past any run of
+  // +/− signs to see whether the operand starts with a number literal.
+  it('rejects two numbers in a row even after leading signs', () => {
+    const bad = [
+      '-2 3', // sign at the start of the row
+      '--2 3', // several signs
+      '+-2 3', // mixed signs
+      '1+-2 3', // signed term after +
+      '2\\cdot -3 4', // signed operand after an explicit ×
+      '2\\div -3 4', // signed operand after ÷
+    ];
+    for (const s of bad) expect(() => p(s), s).toThrow('Two numbers in a row');
+  });
+
+  // The fix must not reject valid input: a signed number followed by something
+  // other than a bare number is still implicit multiplication.
+  it('still allows implicit multiplication after a signed number', () => {
+    expect(p('-2\\sqrt{3}')).toEqual(['Multiply', -2, ['Sqrt', 3]]);
+    expect(p('-2(3)')).toEqual(['Multiply', -2, 3]);
+    expect(p('2\\cdot -3\\sqrt{2}')).toEqual(['Multiply', 2, -3, ['Sqrt', 2]]);
+  });
 });

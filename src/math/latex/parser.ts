@@ -58,6 +58,12 @@ class Parser {
     return tok.kind === 'command' && tok.value === name;
   }
 
+  /** Offset of the first token after any run of leading +/− signs. */
+  private skipSigns(offset = 0): number {
+    const tok = this.peek(offset);
+    return this.isSymbol('-', tok) || this.isSymbol('+', tok) ? this.skipSigns(offset + 1) : offset;
+  }
+
   private expectSymbol(value: string, what: string): Token {
     const tok = this.peek();
     if (!this.isSymbol(value)) {
@@ -81,7 +87,7 @@ class Parser {
 
   private parseProduct(): MathJsonExpr {
     // "2 3" is rejected, but "2^23" (= 2²·3) and "2\\sqrt{3}" are fine
-    let startsWithNumber = this.peek().kind === 'number';
+    let startsWithNumber = this.peek(this.skipSigns()).kind === 'number';
     let left = this.parseSigned();
     let lastWasNumberLiteral = startsWithNumber && isNumberNode(left);
 
@@ -95,13 +101,14 @@ class Parser {
         if (!this.startsOperand() && !this.isSymbol('-') && !this.isSymbol('+')) {
           throw new ParseError(`Missing value after "${tok.kind === 'command' ? '\\' + tok.value : tok.value}"`, tok.start, tok.end);
         }
-        startsWithNumber = this.peek().kind === 'number';
+        startsWithNumber = this.peek(this.skipSigns()).kind === 'number';
         const right = this.parseSigned();
         lastWasNumberLiteral = startsWithNumber && isNumberNode(right);
         left = isMul ? multiply(left, right) : ['Divide', left, right];
         continue;
       }
 
+      //branch for implicit multiplication
       if (this.startsOperand()) {
         if (lastWasNumberLiteral && tok.kind === 'number') {
           throw new ParseError('Two numbers in a row — add an operator between them', tok.start, tok.end);
